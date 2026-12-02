@@ -1,23 +1,18 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
-});
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowUpRight, Globe2, Satellite, Building2, Leaf, Droplets, Layers, ScanLine, Clock3 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { EarthGlobe } from '@/components/earth/globe';
+import { PageHeader, BackendNotice, RegionList, SectionTitle, EmptyState } from '@/components/workspace/common';
+import { useWorkspace } from '@/components/workspace/context';
+import { changeEventService } from '@/lib/api/services';
+import { pageHead } from '@/lib/head';
+export const Route = createFileRoute('/')({ head: () => pageHead('Overview', 'ORACLE EARTH operational overview, Ethiopia monitoring locations and evidence-first Earth Change Intelligence.'), component: Overview });
+const sources = [ { name: 'Sentinel-2', detail: 'COPERNICUS · LEVEL-2A' }, { name: 'Sentinel-1', detail: 'COPERNICUS · RADAR' }, { name: 'Landsat', detail: 'NASA / USGS · OPTICAL' } ];
+const monitoring = [ { name: 'Urban expansion', detail: 'Built-up & settlement change', icon: Building2 }, { name: 'Vegetation change', detail: 'Ecosystem & NDVI monitoring', icon: Leaf }, { name: 'Water intelligence', detail: 'Water extent & wetland change', icon: Droplets }, { name: 'Land-cover change', detail: 'Surface classification & transitions', icon: Layers } ];
+function Overview() {
+  const { connected, apiBase, health } = useWorkspace();
+  const eventsQuery = useQuery({ queryKey: ['events', apiBase], queryFn: () => changeEventService.list(apiBase), enabled: connected, retry: false });
+  const events = (eventsQuery.data ?? []).filter(item => item.status === 'verified');
+  return <div className="page overview-page"><PageHeader eyebrow="EARTH CHANGE INTELLIGENCE" title="Operational overview" description="Your perspective on a changing planet."><Button asChild variant="outline" size="sm"><Link to="/intelligence"><ScanLine />New analysis</Link></Button><Button asChild size="sm"><Link to="/explorer"><Globe2 />Open Earth Explorer<ArrowUpRight /></Link></Button></PageHeader><BackendNotice /><section className="overview-earth" aria-label="Earth monitoring preview"><EarthGlobe overview /><div className="earth-caption"><div className="eyebrow"><span className="status-dot success" />ETHIOPIA PILOT PROGRAM</div><h2>One planet.<br />Every change<br />matters.</h2><p>Earth observation.<br />Scientific evidence.<br />A clearer perspective.</p><Button asChild variant="outline" size="sm" className="earth-caption-link"><Link to="/explorer">Explore the Earth<ArrowUpRight /></Link></Button></div><div className="earth-bottom"><div><span>INITIAL MONITORING REGION</span><span className="text-foreground">ETHIOPIA · EAST AFRICA</span></div><span className="reference-tag">NATURAL EARTH · REFERENCE BASEMAP</span></div></section><div className="overview-grid"><section><SectionTitle aside={<Link to="/explorer">View all<ArrowUpRight size={12} /></Link>}>Monitoring regions</SectionTitle><RegionList compact /></section><section><SectionTitle aside={<span className="status-dot warning" />}>Satellite data sources</SectionTitle>{sources.map(source => { const sourceConnected = health?.sources?.find(item => item.name.toLowerCase().includes(source.name.toLowerCase()))?.connected; return <div className="source-row" key={source.name}><Satellite size={19} strokeWidth={1.3} /><div><strong>{source.name}</strong><small>{source.detail}</small></div><span><span className={`status-dot ${sourceConnected ? 'success' : ''}`} />{sourceConnected ? 'Connected' : 'Not connected'}</span></div>; })}</section><section><SectionTitle aside={<Clock3 size={14} className="text-muted-foreground" />}>Latest analysis jobs</SectionTitle><EmptyState icon="circle" title="No analysis jobs yet" description="No processing jobs have been submitted in this workspace." /><Button asChild variant="ghost" size="sm" className="w-full text-muted-foreground"><Link to="/intelligence">Go to Change Intelligence<ArrowUpRight /></Link></Button></section></div><div className="monitoring-band">{monitoring.map(({ name, detail, icon: Icon }) => <Link to="/intelligence" className="monitoring-item" key={name}><Icon size={21} strokeWidth={1.4} /><div><strong>{name}</strong><span>{detail}</span></div></Link>)}</div><section className="events-section"><SectionTitle aside={<Link to="/evidence">Evidence Explorer<ArrowUpRight size={12} /></Link>}>Recent verified changes</SectionTitle>{eventsQuery.error && <p className="inline-error" role="alert">{eventsQuery.error.message}</p>}<div className="table-wrap"><table><thead><tr><th>CHANGE EVENT</th><th>MONITORING REGION</th><th>ACQUISITION DATE</th><th>VERIFICATION</th><th>EVIDENCE</th></tr></thead><tbody>{events.length ? events.slice(0, 5).map(event => <tr key={event.id}><td>{event.category}</td><td>{event.location}</td><td>{event.observed_at}</td><td className="text-success">Verified</td><td><Button asChild variant="ghost" size="sm"><Link to="/evidence" search={{ event: event.id }}>Inspect<ArrowUpRight /></Link></Button></td></tr>) : <tr><td className="table-empty" colSpan={5}>No verified change events available. Awaiting real observation data.</td></tr>}</tbody></table></div></section></div>;
 }

@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep navigation in TanStack file routes and the persistent workspace in the root layout, because the hosting framework requires its native router.
+- Import Cesium dynamically inside a browser effect and ship its bundled reference basemap and workers through Vite static copying, so SSR remains safe and the globe needs no account or imagery token.
+- Keep typed external Python API services in `src/lib/api` and call them from browser queries or user actions, because loopback is the researcher's local backend, not the hosting server.
+- Use only backend-returned observations, evidence, analysis results and AI answers; static pilot locations and reference cartography are not scientific observations.

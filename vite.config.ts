@@ -8,8 +8,18 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { viteStaticCopy } from "vite-plugin-static-copy";
 
 export default defineConfig({
+  vite: {
+    define: { CESIUM_BASE_URL: JSON.stringify('/cesium') },
+    plugins: [viteStaticCopy({ targets: [
+      { src: 'node_modules/cesium/Build/Cesium/Workers', dest: 'cesium' },
+      { src: 'node_modules/cesium/Build/Cesium/Assets', dest: 'cesium' },
+      { src: 'node_modules/cesium/Build/Cesium/Widgets', dest: 'cesium' },
+      { src: 'node_modules/cesium/Build/Cesium/ThirdParty', dest: 'cesium' },
+    ] })],
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
