@@ -8,6 +8,7 @@ export function EarthGlobe({ overview = false, showMarkers = true, showBasemap =
   const mount = useRef<HTMLDivElement>(null);
   const wrapper = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Viewer | null>(null);
+  const initializedSelection = useRef(false);
   const { regions, selected, selectRegion } = useWorkspace();
   const regionRef = useRef({ regions, selected, selectRegion });
   regionRef.current = { regions, selected, selectRegion };
@@ -39,14 +40,16 @@ export function EarthGlobe({ overview = false, showMarkers = true, showBasemap =
         viewer.scene.backgroundColor = tokenColor('--earth-background');
         viewer.scene.globe.baseColor = tokenColor('--earth-background');
         viewer.scene.globe.enableLighting = false;
+        viewer.scene.globe.showGroundAtmosphere = true;
         viewer.scene.screenSpaceCameraController.minimumZoomDistance = 500;
         viewer.scene.screenSpaceCameraController.maximumZoomDistance = 40000000;
-        viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(34, 9, overview ? 21500000 : 11000000) });
+        viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(38.6, 9.2, overview ? 11500000 : 3200000) });
         for (const region of regionRef.current.regions) {
-          const selected = region.id === regionRef.current.selected.id;
+          const isSelected = region.id === regionRef.current.selected.id;
+          const markerToken = region.category === 'Vegetation' ? '--success' : region.category === 'Urban' ? '--warning' : '--earth-marker';
           viewer.entities.add({ id: region.id, position: C.Cartesian3.fromDegrees(region.longitude, region.latitude, 2000),
-            point: { pixelSize: selected ? 9 : 6, color: tokenColor('--earth-marker'), outlineColor: tokenColor('--earth-outline'), outlineWidth: 3, disableDepthTestDistance: Number.POSITIVE_INFINITY },
-            label: { text: region.name.toUpperCase(), font: '10px IBM Plex Mono', fillColor: tokenColor('--earth-label'), outlineColor: tokenColor('--earth-outline'), outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(12, -12), horizontalOrigin: C.HorizontalOrigin.LEFT, show: selected, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+            point: { pixelSize: isSelected ? 11 : 7, color: tokenColor(markerToken), outlineColor: tokenColor('--earth-outline'), outlineWidth: 3, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+            label: { text: region.name.toUpperCase(), font: '11px IBM Plex Mono', fillColor: tokenColor('--earth-label'), outlineColor: tokenColor('--earth-outline'), outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(12, -10), horizontalOrigin: C.HorizontalOrigin.LEFT, show: !overview || isSelected, disableDepthTestDistance: Number.POSITIVE_INFINITY },
           });
         }
         const handler = new C.ScreenSpaceEventHandler(viewer.scene.canvas);
@@ -61,7 +64,8 @@ export function EarthGlobe({ overview = false, showMarkers = true, showBasemap =
         const imagery = await C.TileMapServiceImageryProvider.fromUrl('/cesium/Assets/Textures/NaturalEarthII');
         if (cancelled || viewer.isDestroyed()) return;
         const layer = viewer.imageryLayers.addImageryProvider(imagery);
-        layer.brightness = .9;
+        layer.brightness = 1.05;
+        layer.contrast = 1.12;
         viewer.scene.requestRender();
         setLoaded(true);
       } catch (err) { if (!cancelled) setError('The 3D globe could not start. A browser with WebGL support is required.'); }
@@ -77,17 +81,21 @@ export function EarthGlobe({ overview = false, showMarkers = true, showBasemap =
       if (viewer.isDestroyed()) return;
       for (const entity of viewer.entities.values) {
         entity.show = showMarkers;
-        if (entity.label) entity.label.show = new C.ConstantProperty(entity.id === selected.id);
-        if (entity.point) entity.point.pixelSize = new C.ConstantProperty(entity.id === selected.id ? 10 : 6);
+        if (entity.label) entity.label.show = new C.ConstantProperty(!overview || entity.id === selected.id);
+        if (entity.point) entity.point.pixelSize = new C.ConstantProperty(entity.id === selected.id ? 11 : 7);
       }
       for (let i = 0; i < viewer.imageryLayers.length; i++) viewer.imageryLayers.get(i).show = showBasemap;
-      viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(selected.longitude, selected.latitude, overview ? 21500000 : 1800000), duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1.4 });
+      if (initializedSelection.current) {
+        viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(selected.longitude, selected.latitude, overview ? 11500000 : 1100000), duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1.3 });
+      } else {
+        initializedSelection.current = true;
+      }
       viewer.scene.requestRender();
     }
     void update();
   }, [selected, loaded, showMarkers, showBasemap, overview]);
   function zoom(direction: number) { const viewer = viewerRef.current; if (!viewer || viewer.isDestroyed()) return; const distance = viewer.camera.positionCartographic.height * .28; if (direction > 0) viewer.camera.zoomIn(distance); else viewer.camera.zoomOut(distance); viewer.scene.requestRender(); }
-  async function reset() { const viewer = viewerRef.current; if (!viewer || viewer.isDestroyed()) return; const C = await import('cesium'); if (viewer.isDestroyed()) return; viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(34, 9, 21500000), duration: .9 }); }
+  async function reset() { const viewer = viewerRef.current; if (!viewer || viewer.isDestroyed()) return; const C = await import('cesium'); if (viewer.isDestroyed()) return; viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(38.6, 9.2, overview ? 11500000 : 3200000), duration: .9 }); }
   return <div className="earth-view" ref={wrapper} data-globe-loaded={loaded}>
     <div ref={mount} className="cesium-container" aria-label="Interactive 3D Earth, Ethiopia monitoring locations" />
     {!loaded && <div className="earth-loading">{error ? <Globe2 size={35} /> : <Loader2 size={26} className="animate-spin" />}<span>{error || 'Initializing Earth…'}</span></div>}

@@ -9,7 +9,8 @@ export interface AnalysisRequest { region_id: string; start_date: string; end_da
 export interface AnalysisJob {
   id: string; status: 'queued' | 'processing' | 'completed' | 'failed';
   region_id: string; analysis_type: AnalysisCategory; created_at: string;
-  progress?: number; evidence_ids?: string[]; before_image_url?: string; after_image_url?: string; error?: string;
+  progress?: number; evidence_ids?: string[]; before_image_url?: string; after_image_url?: string;
+  series?: { date: string; value: number; metric?: string }[]; unit?: string; error?: string;
 }
 export interface ChangeEvent { id: string; region_id: string; location: string; category: string; status: 'verified' | 'unreviewed'; observed_at: string; summary?: string; }
 export interface ChangeEvidence extends ChangeEvent {
