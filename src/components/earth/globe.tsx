@@ -2,19 +2,21 @@ import { useEffect, useRef, useState } from 'react';
 import type { Viewer } from 'cesium';
 import { Plus, Minus, LocateFixed, Maximize, Loader2, Globe2, Map as MapIcon, MapPin, MapPinOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useWorkspace } from '@/components/workspace/context';
+import { useWorkspace, type BasemapId } from '@/components/workspace/context';
 interface Props {
   overview?: boolean;
   showMarkers?: boolean;
   onToggleMarkers?: () => void;
   showBasemap?: boolean;
+  basemap?: BasemapId;
 }
 const ETHIOPIA_CENTER = { lon: 38.6, lat: 9.2 };
-export function EarthGlobe({ overview = false, showMarkers = true, onToggleMarkers, showBasemap = true }: Props) {
+export function EarthGlobe({ overview = false, showMarkers = true, onToggleMarkers, showBasemap = true, basemap = 'osm' }: Props) {
   const mount = useRef<HTMLDivElement>(null);
   const wrapper = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Viewer | null>(null);
   const initializedSelection = useRef(false);
+  const previousSelection = useRef<string | null>(null);
   const { regions, selected, selectRegion } = useWorkspace();
   const regionRef = useRef({ regions, selected, selectRegion });
   regionRef.current = { regions, selected, selectRegion };
@@ -104,16 +106,17 @@ export function EarthGlobe({ overview = false, showMarkers = true, onToggleMarke
         if (entity.label) entity.label.show = new C.ConstantProperty(markersVisible);
         if (entity.point) entity.point.pixelSize = new C.ConstantProperty(entity.id === selected.id ? 12 : 8);
       }
-      for (let i = 0; i < viewer.imageryLayers.length; i++) viewer.imageryLayers.get(i).show = showBasemap;
-      if (initializedSelection.current) {
+      for (let i = 0; i < viewer.imageryLayers.length; i++) viewer.imageryLayers.get(i).show = showBasemap && (basemap === 'osm' || i === 0);
+      if (initializedSelection.current && previousSelection.current !== selected.id) {
         viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(selected.longitude, selected.latitude, overview ? 5500000 : 950000), duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.9 });
       } else {
         initializedSelection.current = true;
       }
+      previousSelection.current = selected.id;
       viewer.scene.requestRender();
     }
     void update();
-  }, [selected, loaded, markersVisible, showBasemap, overview]);
+  }, [selected, loaded, markersVisible, showBasemap, basemap, overview]);
   function zoom(direction: number) { const viewer = viewerRef.current; if (!viewer || viewer.isDestroyed()) return; const distance = viewer.camera.positionCartographic.height * .28; if (direction > 0) viewer.camera.zoomIn(distance); else viewer.camera.zoomOut(distance); viewer.scene.requestRender(); }
   async function returnToEthiopia() {
     const viewer = viewerRef.current;
