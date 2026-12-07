@@ -57,13 +57,13 @@ export function EarthGlobe({ overview = false, showMarkers = true, onToggleMarke
         viewer.scene.globe.showGroundAtmosphere = true;
         viewer.scene.screenSpaceCameraController.minimumZoomDistance = 500;
         viewer.scene.screenSpaceCameraController.maximumZoomDistance = 40000000;
-        viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(ETHIOPIA_CENTER.lon, ETHIOPIA_CENTER.lat, overview ? 7200000 : 2800000) });
+        viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(ETHIOPIA_CENTER.lon, ETHIOPIA_CENTER.lat, overview ? 17500000 : 2800000) });
         for (const region of regionRef.current.regions) {
           const isSelected = region.id === regionRef.current.selected.id;
           const markerToken = region.category === 'Vegetation' ? '--success' : region.category === 'Urban' ? '--warning' : '--earth-marker';
           viewer.entities.add({ id: region.id, position: C.Cartesian3.fromDegrees(region.longitude, region.latitude, 2000),
             point: { pixelSize: isSelected ? 12 : 8, color: tokenColor(markerToken), outlineColor: tokenColor('--earth-outline'), outlineWidth: 3, disableDepthTestDistance: Number.POSITIVE_INFINITY },
-            label: { text: region.name.toUpperCase(), font: '11px IBM Plex Mono', fillColor: tokenColor('--earth-label'), outlineColor: tokenColor('--earth-outline'), outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(12, -10), horizontalOrigin: C.HorizontalOrigin.LEFT, show: true, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+            label: { text: region.name.toUpperCase(), font: '11px IBM Plex Mono', fillColor: tokenColor('--earth-label'), outlineColor: tokenColor('--earth-outline'), outlineWidth: 5, style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(14, region.category === 'Water' ? -30 : region.category === 'Vegetation' ? 24 : -2), horizontalOrigin: C.HorizontalOrigin.LEFT, show: true, disableDepthTestDistance: Number.POSITIVE_INFINITY },
           });
         }
         const handler = new C.ScreenSpaceEventHandler(viewer.scene.canvas);
@@ -108,7 +108,7 @@ export function EarthGlobe({ overview = false, showMarkers = true, onToggleMarke
       }
       for (let i = 0; i < viewer.imageryLayers.length; i++) viewer.imageryLayers.get(i).show = showBasemap && (basemap === 'osm' || i === 0);
       if (initializedSelection.current && previousSelection.current !== selected.id) {
-        viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(selected.longitude, selected.latitude, overview ? 5500000 : 950000), duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.9 });
+        viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(selected.longitude, selected.latitude, overview ? 17500000 : 950000), duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.9 });
       } else {
         initializedSelection.current = true;
       }
@@ -123,7 +123,7 @@ export function EarthGlobe({ overview = false, showMarkers = true, onToggleMarke
     if (!viewer || viewer.isDestroyed()) return;
     const C = await import('cesium');
     if (viewer.isDestroyed()) return;
-    viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(ETHIOPIA_CENTER.lon, ETHIOPIA_CENTER.lat, overview ? 7200000 : 2800000), duration: 0.9 });
+    viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(ETHIOPIA_CENTER.lon, ETHIOPIA_CENTER.lat, overview ? 17500000 : 2800000), duration: 0.9 });
   }
   function toggleSceneMode() {
     const viewer = viewerRef.current;

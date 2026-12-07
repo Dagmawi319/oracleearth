@@ -39,7 +39,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       const stored = window.localStorage.getItem(PREF_KEY);
       if (stored) {
         const parsed = JSON.parse(stored) as Partial<WorkspacePreferences>;
-        setPreferences(prev => ({ ...prev, ...parsed }));
+        setPreferences(prev => ({
+          ...prev,
+          coordFormat: parsed.coordFormat === 'dms' ? 'dms' : 'decimal',
+          defaultBasemap: parsed.defaultBasemap === 'natural-earth' ? 'natural-earth' : 'osm',
+          tableDensity: parsed.tableDensity === 'compact' ? 'compact' : 'standard',
+          autoPollHealth: typeof parsed.autoPollHealth === 'boolean' ? parsed.autoPollHealth : true,
+        }));
       }
     } catch { /* ignore invalid local preferences */ }
     setReady(true);
@@ -56,7 +62,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const lastTimestamp = Math.max(health.dataUpdatedAt, health.errorUpdatedAt);
   const lastCheckedAt = ready && lastTimestamp > 0 ? new Date(lastTimestamp).toISOString().slice(11, 19) + ' UTC' : null;
   const regionsQuery = useQuery({ queryKey: ['regions', apiBase], queryFn: () => regionService.list(apiBase), enabled: connected, retry: false });
-  const regions = regionsQuery.data?.length ? regionsQuery.data : pilotRegions;
+  const regions = [...pilotRegions, ...(regionsQuery.data ?? []).filter(region => !pilotRegions.some(pilot => pilot.id === region.id))];
   return <WorkspaceContext.Provider value={{ regions, selected, selectRegion, apiBase, setApiBase, connected, checking: health.isFetching, recheck: () => { void health.refetch(); }, health: health.data, lastCheckedAt, preferences, updatePreferences }}>{children}</WorkspaceContext.Provider>;
 }
 export function useWorkspace() { const context = useContext(WorkspaceContext); if (!context) throw new Error('Workspace provider missing'); return context; }

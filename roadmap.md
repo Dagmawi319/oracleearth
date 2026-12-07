@@ -5,7 +5,8 @@
 - [x] Typed Python API contracts, Copilot, reports and settings
 - [x] Milestone 2: Cesium 3D Earth with OpenStreetMap basemap, Ethiopia view, all 3 pilot markers, marker click fly-to, zoom, Return to Ethiopia, 3D/2D mode switch, and marker visibility toggle
 - [x] Scientific-rule tests and browser verification of real 3D globe rendering and interactions
-- [ ] Complete UI Redesign: layered scientific design system, refined navigation & workspace preferences
-- [ ] Overview Command Center, Earth Explorer GIS workspace, Change Intelligence & Earth Time Machine upgrades
-- [ ] AI Copilot, Change Evidence Explorer, Reports & Settings upgrades
-- [ ] Verification across all routes, responsive layouts, Cesium 3D globe & tests
+- [x] Complete UI Redesign: layered scientific design system, refined navigation & workspace preferences
+- [x] Overview Command Center, Earth Explorer GIS workspace, Change Intelligence & Earth Time Machine upgrades
+- [x] AI Copilot, Change Evidence Explorer, Reports & Settings upgrades
+- [x] Verification across all routes, responsive layouts, Cesium 3D globe & tests
+- [ ] Live scientific service verification — blocked: independent Python backend is offline; no live satellite, analysis, AI or report results tested

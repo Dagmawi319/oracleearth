@@ -17,11 +17,10 @@ export function coordinates(region: Region) {
 export type CoordinateFormat = 'decimal' | 'dms';
 function toDms(value: number, positive: string, negative: string) {
   const dir = value >= 0 ? positive : negative;
-  const abs = Math.abs(value);
-  const deg = Math.floor(abs);
-  const minFloat = (abs - deg) * 60;
-  const min = Math.floor(minFloat);
-  const sec = Math.round((minFloat - min) * 60);
+  const totalSeconds = Math.round(Math.abs(value) * 3600);
+  const deg = Math.floor(totalSeconds / 3600);
+  const min = Math.floor((totalSeconds % 3600) / 60);
+  const sec = totalSeconds % 60;
   return `${deg}° ${String(min).padStart(2, '0')}′ ${String(sec).padStart(2, '0')}″ ${dir}`;
 }
 export function formatCoordinates(region: Region, format: CoordinateFormat = 'decimal') {

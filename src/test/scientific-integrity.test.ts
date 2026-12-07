@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pilotRegions } from '@/lib/regions';
 import { ndvi, ndwi, mndwi } from '@/lib/indices';
-import { safeImageUrl } from '@/lib/api/client';
+import { DEFAULT_API_BASE_URL, safeImageUrl } from '@/lib/api/client';
 describe('Ethiopia pilot monitoring positions', () => {
   it('positions Addis Ababa at the requested urban monitoring point', () => { expect(pilotRegions.find(r => r.id === 'addis-ababa')).toMatchObject({ category: 'Urban', latitude: 8.9806, longitude: 38.7578 }); });
   it('positions Lake Tana at the requested water monitoring point', () => { expect(pilotRegions.find(r => r.id === 'lake-tana')).toMatchObject({ category: 'Water', latitude: 12, longitude: 37.3 }); });
@@ -15,4 +15,8 @@ describe('Scientific spectral indices', () => {
 });
 describe('Backend asset references', () => {
   it('rejects script URLs and accepts real HTTP imagery references', () => { expect(safeImageUrl('javascript:alert(1)')).toBeUndefined(); expect(safeImageUrl('https://example.org/scene.tif')).toBe('https://example.org/scene.tif'); });
+});
+
+describe('Independent backend contract', () => {
+  it('keeps the researcher loopback API address', () => { expect(DEFAULT_API_BASE_URL).toBe('http://127.0.0.1:5000/api/v1'); });
 });

@@ -34,3 +34,6 @@ use the editor.
 - Import Cesium dynamically inside a browser effect and serve/bundle its static workers and Natural Earth reference tiles via a pre-middleware Vite plugin in `vite.config.ts`, so SSR stays safe and assets resolve in dev and edge builds without an imagery token.
 - Keep typed external Python API services in `src/lib/api` and call them from browser queries or user actions, because loopback is the researcher's local backend, not the hosting server.
 - Use only backend-returned observations, evidence, analysis results and AI answers; static pilot locations and reference cartography are not scientific observations.
+
+- Keep browser display preferences in the workspace context and persist only non-scientific display choices locally, so presentation settings never masquerade as observation records.
+- Extend backend response types only with optional metadata and preserve endpoint paths and request payloads, so UI enhancements remain compatible with the independent Flask contracts.
